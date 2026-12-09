@@ -1,0 +1,67 @@
+/// Saída Python: regressão logística multivariada (odds ratios e IC 95%).
+table aLogitOddsRatio
+	lineageTag: c9df70fe-a7c6-5408-a903-349478166315
+
+	column variavel
+		dataType: string
+		lineageTag: 9d2b9c65-9b4c-57be-9ba6-8db6f7689cc8
+		summarizeBy: none
+		sourceColumn: variavel
+
+		annotation SummarizationSetBy = User
+
+	column coef
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 2c6af935-25ce-55d0-a64a-355294965cfe
+		summarizeBy: none
+		sourceColumn: coef
+
+		annotation SummarizationSetBy = User
+
+	column odds
+		dataType: double
+		formatString: 0.000
+		lineageTag: 6fac6e72-ca18-507f-ab1e-24442e1aab95
+		summarizeBy: none
+		sourceColumn: odds
+
+		annotation SummarizationSetBy = User
+
+	column lo
+		dataType: double
+		formatString: 0.000
+		lineageTag: 3039eae0-14a0-5d86-852a-5d4b24f67784
+		summarizeBy: none
+		sourceColumn: lo
+
+		annotation SummarizationSetBy = User
+
+	column hi
+		dataType: double
+		formatString: 0.000
+		lineageTag: 8e97f4bb-9fed-56cc-a966-39202950dfdc
+		summarizeBy: none
+		sourceColumn: hi
+
+		annotation SummarizationSetBy = User
+
+	column p
+		dataType: double
+		formatString: 0.000
+		lineageTag: c02d71b8-9d37-5cd7-828b-f529de85c10c
+		summarizeBy: none
+		sourceColumn: p
+
+		annotation SummarizationSetBy = User
+
+	partition aLogitOddsRatio = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aLogitOddsRatio.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"variavel", type text}, {"coef", type number}, {"odds", type number}, {"lo", type number}, {"hi", type number}, {"p", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,604 @@
+/// Tabela de medidas. Pastas: KPIs, Comparativo Y-1, Cálculo diferencial, Estatística, Risco, Clientes e frete.
+table _Medidas
+	lineageTag: e539d316-b94e-58f6-acf5-7fa5daf537a9
+
+	/// GMV = preço dos itens + frete, apenas pedidos válidos (exclui cancelados e indisponíveis).
+	measure 'Receita (GMV)' = CALCULATE ( SUM ( fPedidos[GMV] ), fPedidos[Valido] = 1 )
+		formatString: \R\$ #,0
+		displayFolder: 1. KPIs
+		lineageTag: c89626a4-e501-5320-b75f-54f4d0ea9fa6
+
+	/// Soma do preço dos itens (sem frete).
+	measure 'Receita Produtos' = CALCULATE ( SUM ( fItens[Preco] ), fItens[Valido] = 1 )
+		formatString: \R\$ #,0
+		displayFolder: 1. KPIs
+		lineageTag: 7fcecf27-170c-5cf9-b1a8-e42b34ae949c
+
+	measure Pedidos = CALCULATE ( COUNTROWS ( fPedidos ), fPedidos[Valido] = 1 )
+		formatString: #,0
+		displayFolder: 1. KPIs
+		lineageTag: 175511e9-8adb-5db1-bcb7-9334e9013400
+
+	measure 'Ticket Médio' = DIVIDE ( [Receita (GMV)], [Pedidos] )
+		formatString: \R\$ #,0.00
+		displayFolder: 1. KPIs
+		lineageTag: ab26fbba-e712-5372-beaa-935746a154e1
+
+	measure 'Clientes Únicos' = CALCULATE ( DISTINCTCOUNT ( fPedidos[ClienteUnicoID] ), fPedidos[Valido] = 1 )
+		formatString: #,0
+		displayFolder: 1. KPIs
+		lineageTag: 7a1b7613-ef13-5237-bf01-c404a8c1c63d
+
+	measure 'Nota Média' = CALCULATE ( AVERAGE ( fPedidos[Nota] ), fPedidos[Valido] = 1 )
+		formatString: 0.00
+		displayFolder: 1. KPIs
+		lineageTag: 090a787d-6ebf-5578-a8d4-8c95b04237c6
+
+	/// Participação de avaliações com 1 ou 2 estrelas.
+	measure '% Nota Ruim' = CALCULATE ( AVERAGE ( fPedidos[NotaRuim] ), fPedidos[Valido] = 1 )
+		formatString: 0.0%
+		displayFolder: 1. KPIs
+		lineageTag: 91c17706-72be-5ec8-9850-068e3310bdd9
+
+	/// Entregas com data real ≤ data estimada.
+	measure '% No Prazo' = CALCULATE ( AVERAGE ( fPedidos[NoPrazo] ), fPedidos[Entregue] = 1 )
+		formatString: 0.0%
+		displayFolder: 1. KPIs
+		lineageTag: aa985e71-dd93-5ec9-9e33-59c9d1f5c1f7
+
+	measure 'Prazo Médio (dias)' = CALCULATE ( AVERAGE ( fPedidos[DiasEntrega] ), fPedidos[Entregue] = 1 )
+		formatString: 0.0
+		displayFolder: 1. KPIs
+		lineageTag: 04e3ac7e-7435-5f72-ab32-bb02f44bc534
+
+	measure 'Frete % Produtos' =
+			DIVIDE (
+			    CALCULATE ( SUM ( fPedidos[Frete] ), fPedidos[Valido] = 1 ),
+			    CALCULATE ( SUM ( fPedidos[Produtos] ), fPedidos[Valido] = 1 )
+			)
+		formatString: 0.0%
+		displayFolder: 1. KPIs
+		lineageTag: 0409fb4c-1adc-51d8-beac-5a26bd5b58f2
+
+	/// Receita (GMV) no mesmo período do ano anterior.
+	measure 'Receita (GMV) PY' = CALCULATE ( [Receita (GMV)], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: \R\$ #,0
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 858f25ab-1614-538b-a5ef-2484963698ed
+
+	/// Pedidos no mesmo período do ano anterior.
+	measure 'Pedidos PY' = CALCULATE ( [Pedidos], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: #,0
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 6e1e39c6-29e9-5348-afea-71e1ba6888fd
+
+	/// Ticket Médio no mesmo período do ano anterior.
+	measure 'Ticket Médio PY' = CALCULATE ( [Ticket Médio], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: \R\$ #,0.00
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: e16ab1f6-9bee-52ee-941c-c29a85bf7c9d
+
+	/// Nota Média no mesmo período do ano anterior.
+	measure 'Nota Média PY' = CALCULATE ( [Nota Média], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: 0.00
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 1ee3d10d-84e0-5335-b2a5-58f6d9b1eac8
+
+	/// % No Prazo no mesmo período do ano anterior.
+	measure '% No Prazo PY' = CALCULATE ( [% No Prazo], SAMEPERIODLASTYEAR ( dCalendario[Data] ) )
+		formatString: 0.0%
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 57840bb5-2c08-5cdf-ad55-10e1b8b6daeb
+
+	measure 'Receita Δ% YoY' = DIVIDE ( [Receita (GMV)] - [Receita (GMV) PY], [Receita (GMV) PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 907597d8-8f9b-5c19-b9fa-81fd50d17a35
+
+	/// Seta para cima (verde) quando positivo, para baixo (vermelha) quando negativo.
+	measure 'Seta Receita' =
+			VAR d = [Receita Δ% YoY]
+			RETURN
+			    IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( d, "+0.0%;-0.0%;0.0%" ) & " vs ano anterior" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: ff454f1f-36a9-5698-ae5e-5a9e2462b024
+
+	/// Cor da seta para formatação condicional.
+	measure 'Cor Receita' = IF ( [Receita Δ% YoY] >= 0, "#53C556", "#EB6263" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: c904ef6a-594b-5741-aa07-ed3a8bde68db
+
+	measure 'Pedidos Δ% YoY' = DIVIDE ( [Pedidos] - [Pedidos PY], [Pedidos PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 87614c0e-0b2b-51a1-9529-6a3d1b82bb7e
+
+	/// Seta para cima (verde) quando positivo, para baixo (vermelha) quando negativo.
+	measure 'Seta Pedidos' =
+			VAR d = [Pedidos Δ% YoY]
+			RETURN
+			    IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( d, "+0.0%;-0.0%;0.0%" ) & " vs ano anterior" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 1a0f8e74-797b-561c-a307-dd0288262a51
+
+	/// Cor da seta para formatação condicional.
+	measure 'Cor Pedidos' = IF ( [Pedidos Δ% YoY] >= 0, "#53C556", "#EB6263" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 58b302a5-68ac-5c58-9092-150aedeebfd1
+
+	measure 'Ticket Δ% YoY' = DIVIDE ( [Ticket Médio] - [Ticket Médio PY], [Ticket Médio PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 43a24e52-b2cb-582e-9cc0-eca52f30c35b
+
+	/// Seta para cima (verde) quando positivo, para baixo (vermelha) quando negativo.
+	measure 'Seta Ticket' =
+			VAR d = [Ticket Δ% YoY]
+			RETURN
+			    IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( d, "+0.0%;-0.0%;0.0%" ) & " vs ano anterior" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 1df5adf7-1764-5487-8baf-25bfcced6e28
+
+	/// Cor da seta para formatação condicional.
+	measure 'Cor Ticket' = IF ( [Ticket Δ% YoY] >= 0, "#53C556", "#EB6263" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 79da2774-4eff-5a59-972a-a49ab196c097
+
+	measure 'Nota Δ% YoY' = DIVIDE ( [Nota Média] - [Nota Média PY], [Nota Média PY] )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 00d6e7cb-86c6-5936-84d7-f459239b4884
+
+	/// Seta para cima (verde) quando positivo, para baixo (vermelha) quando negativo.
+	measure 'Seta Nota' =
+			VAR d = [Nota Δ% YoY]
+			RETURN
+			    IF ( ISBLANK ( d ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( d, "+0.0%;-0.0%;0.0%" ) & " vs ano anterior" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: a8ac2a00-22e7-58ec-9972-5cc73fbd3c56
+
+	/// Cor da seta para formatação condicional.
+	measure 'Cor Nota' = IF ( [Nota Δ% YoY] >= 0, "#53C556", "#EB6263" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 2391c48c-7963-53df-831f-0d6981821e43
+
+	measure 'No Prazo Δ p.p.' = ( [% No Prazo] - [% No Prazo PY] ) * 100
+		formatString: +0.0;-0.0;0.0
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: 2fa0c680-9ed9-515d-b921-3ade936d5a13
+
+	measure 'Seta No Prazo' =
+			VAR d = [No Prazo Δ p.p.]
+			RETURN
+			    IF ( ISBLANK ( [% No Prazo PY] ), BLANK (), IF ( d >= 0, "▲ ", "▼ " ) & FORMAT ( d, "+0.0;-0.0;0.0" ) & " p.p. vs ano anterior" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: e772613a-9b7f-5c69-8cd6-0019f09b8e3c
+
+	measure 'Cor No Prazo' = IF ( [No Prazo Δ p.p.] >= 0, "#53C556", "#EB6263" )
+		displayFolder: 2. Comparativo Y-1
+		lineageTag: bbed0857-b3b6-5d60-9b95-fc5590a27216
+
+	measure 'Receita Mês Anterior' = CALCULATE ( [Receita (GMV)], DATEADD ( dCalendario[Data], -1, MONTH ) )
+		formatString: \R\$ #,0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 61b2f048-bb4e-5403-9fa7-a840b7eb2e20
+
+	measure 'Receita 2 Meses Atrás' = CALCULATE ( [Receita (GMV)], DATEADD ( dCalendario[Data], -2, MONTH ) )
+		formatString: \R\$ #,0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 8b0c2f32-08d0-5c25-9bdb-1b9ca657ed60
+
+	/// 1ª diferença finita: R(t) − R(t−1) ≈ R′(t). Velocidade de crescimento da receita.
+	measure 'Δ1 Velocidade (R$/mês)' =
+			VAR atual = [Receita (GMV)]
+			VAR anterior = [Receita Mês Anterior]
+			RETURN
+			    IF ( NOT ISBLANK ( atual ) && NOT ISBLANK ( anterior ), atual - anterior )
+		formatString: \R\$ #,0;-\R\$ #,0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: a0769014-32f2-5a35-ab31-625165f5ab0e
+
+	/// 2ª diferença finita: R(t) − 2R(t−1) + R(t−2) ≈ R″(t). Positiva = acelerando; negativa = desacelerando.
+	measure 'Δ2 Aceleração (R$/mês²)' =
+			VAR r0 = [Receita (GMV)]
+			VAR r1 = [Receita Mês Anterior]
+			VAR r2 = [Receita 2 Meses Atrás]
+			RETURN
+			    IF ( NOT ISBLANK ( r0 ) && NOT ISBLANK ( r1 ) && NOT ISBLANK ( r2 ), r0 - 2 * r1 + r2 )
+		formatString: \R\$ #,0;-\R\$ #,0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 15f28615-bd96-593c-a241-da856b47c1a3
+
+	/// d ln R / dt ≈ ln(R(t)/R(t−1)): taxa de crescimento contínua mês a mês.
+	measure 'Taxa de Crescimento Instantânea' =
+			VAR atual = [Receita (GMV)]
+			VAR anterior = [Receita Mês Anterior]
+			RETURN
+			    IF ( atual > 0 && anterior > 0, LN ( atual / anterior ) )
+		formatString: +0.0%;-0.0%;0.0%
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 14fd789a-5ead-530a-9cd1-488be14748f5
+
+	/// Capacidade de saturação K da curva logística (receita semanal, R$ mil).
+	measure 'Logística K (R$ mil/sem)' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Logistica_K_mil" )
+		formatString: #,0.0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 7292bc2f-d164-552b-95d6-654efba60456
+
+	/// Taxa intrínseca de crescimento r (por semana).
+	measure 'Logística r' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Logistica_r" )
+		formatString: 0.0000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: e66b9281-1b0c-5353-82a1-9614abd077c5
+
+	/// Ponto de inflexão em semanas desde 08/01/2017.
+	measure 'Logística t0' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Logistica_t0" )
+		formatString: 0.00
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: a5e8310d-b1d3-51a0-b8d0-73c466f2b74c
+
+	measure 'Logística R²' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Logistica_R2" )
+		formatString: 0.000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 0116ca38-5b75-5836-a163-b6743654b829
+
+	/// Onde R″(t) = 0: semana de crescimento mais rápido.
+	measure 'Data de Inflexão' = DATE ( 2017, 1, 8 ) + 7 * [Logística t0]
+		formatString: dd/MM/yyyy
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 10d6a367-2669-5b15-b0ec-d15d566df7b4
+
+	/// R′(t0) = rK/4: maior ganho semanal de receita, em R$ mil por semana a cada semana.
+	measure 'Velocidade Máxima rK/4 (R$ mil/sem²)' = [Logística r] * [Logística K (R$ mil/sem)] / 4
+		formatString: #,0.00
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: cae76151-e1ba-5605-bbec-25e57c9ca23a
+
+	/// Soma de Riemann diária da curva R(t)/7: integral da taxa semanal no período filtrado.
+	measure 'Logística Mensal (integral DAX)' =
+			VAR K = [Logística K (R$ mil/sem)] * 1000
+			VAR r = [Logística r]
+			VAR t0 = [Logística t0]
+			RETURN
+			    SUMX (
+			        VALUES ( dCalendario[SemanaLogistica] ),
+			        DIVIDE ( K / ( 1 + EXP ( -r * ( dCalendario[SemanaLogistica] - t0 ) ) ), 7 )
+			    )
+		formatString: \R\$ #,0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: a9e713d7-7d37-569a-bbbb-a3ca3b51cf38
+
+	/// 1ª derivada analítica R′(t) = rR(1 − R/K) no meio do período (R$ mil/sem por semana).
+	measure 'Logística R1 (DAX)' =
+			VAR K = [Logística K (R$ mil/sem)]
+			VAR r = [Logística r]
+			VAR t = AVERAGE ( dCalendario[SemanaLogistica] )
+			VAR Rt = K / ( 1 + EXP ( -r * ( t - [Logística t0] ) ) )
+			RETURN
+			    r * Rt * ( 1 - Rt / K )
+		formatString: 0.000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: f3e657af-026e-5788-9a84-199022f85ac5
+
+	/// 2ª derivada analítica R″(t) = rR′(1 − 2R/K).
+	measure 'Logística R2 (DAX)' =
+			VAR K = [Logística K (R$ mil/sem)]
+			VAR r = [Logística r]
+			VAR t = AVERAGE ( dCalendario[SemanaLogistica] )
+			VAR Rt = K / ( 1 + EXP ( -r * ( t - [Logística t0] ) ) )
+			VAR Velocidade = r * Rt * ( 1 - Rt / K )
+			RETURN
+			    r * Velocidade * ( 1 - 2 * Rt / K )
+		formatString: 0.0000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 032473d4-5639-5d06-848d-303c0e96bfb4
+
+	measure 'Curva Real (R$ mil)' = SUM ( aCurvaLogistica[ReceitaRealMil] )
+		formatString: #,0.0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: d5d85866-76a6-574c-8814-1a8da4322fed
+
+	measure 'Curva Logística (R$ mil)' = SUM ( aCurvaLogistica[ReceitaAjustadaMil] )
+		formatString: #,0.0
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 88233ab6-f1a9-50de-b8f8-7693f50f5fb4
+
+	measure 'R1 Analítica' = SUM ( aCurvaLogistica[Derivada1] )
+		formatString: 0.000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: ed541595-62b1-5fec-84e3-8204cde984fc
+
+	measure 'R1 Numérica (MM 13 sem)' = SUM ( aCurvaLogistica[Derivada1Numerica] )
+		formatString: 0.000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 61cd6407-a23a-5ddb-8931-69d8f1256122
+
+	measure 'R2 Analítica' = SUM ( aCurvaLogistica[Derivada2] )
+		formatString: 0.0000
+		displayFolder: 3. Cálculo diferencial
+		lineageTag: 22c07bce-f7b3-58f2-9cbb-4f0863ed6bc1
+
+	measure 'Desvio Padrão do Ticket' = CALCULATE ( STDEV.S ( fPedidos[GMV] ), fPedidos[Valido] = 1 )
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: 1bacc2ee-1314-5a6f-a026-e2f784ddfdf2
+
+	measure 'Coeficiente de Variação' = DIVIDE ( [Desvio Padrão do Ticket], [Ticket Médio] )
+		formatString: 0.0%
+		displayFolder: 4. Estatística
+		lineageTag: 413eeb8c-c51b-5caf-a677-e6d5c44adb8e
+
+	measure 'Erro Padrão do Ticket' = DIVIDE ( [Desvio Padrão do Ticket], SQRT ( [Pedidos] ) )
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: c6365203-45e4-59fb-b979-b8bba8b9a560
+
+	/// Limite inferior do IC 95% (aproximação normal, TCL).
+	measure 'IC95 Ticket Inferior' = [Ticket Médio] - 1.96 * [Erro Padrão do Ticket]
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: 93a5060c-b24e-5a6e-8b1a-7f3affe1a3e5
+
+	measure 'IC95 Ticket Superior' = [Ticket Médio] + 1.96 * [Erro Padrão do Ticket]
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: fae6b713-bc90-5779-b06c-e7bb42eb8030
+
+	measure 'Mediana do Ticket' = CALCULATE ( MEDIAN ( fPedidos[GMV] ), fPedidos[Valido] = 1 )
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: d804a4ae-3184-5144-8378-165d9f11b7f0
+
+	measure 'P90 do Ticket' = CALCULATE ( PERCENTILE.INC ( fPedidos[GMV], 0.9 ), fPedidos[Valido] = 1 )
+		formatString: \R\$ #,0.00
+		displayFolder: 4. Estatística
+		lineageTag: bd7341de-fc54-5130-8392-34030221efc7
+
+	/// Quantos desvios-padrão o mês está acima/abaixo da média dos meses selecionados.
+	measure 'Z-Score Receita Mensal' =
+			VAR atual = [Receita (GMV)]
+			VAR meses =
+			    CALCULATETABLE (
+			        ADDCOLUMNS ( VALUES ( dCalendario[AnoMes] ), "@r", [Receita (GMV)] ),
+			        ALLSELECTED ( dCalendario )
+			    )
+			VAR media = AVERAGEX ( meses, [@r] )
+			VAR dp = STDEVX.S ( meses, [@r] )
+			RETURN
+			    DIVIDE ( atual - media, dp )
+		formatString: +0.00;-0.00;0.00
+		displayFolder: 4. Estatística
+		lineageTag: 0a31c373-3a6b-5a97-8865-d317f3e530c3
+
+	/// Inclinação da regressão linear (mínimos quadrados) da receita mensal: dR/dt médio.
+	measure 'Tendência Linear (R$/mês)' =
+			VAR pontos =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS ( VALUES ( dCalendario[IndiceMes] ), "@y", [Receita (GMV)] ),
+			            NOT ISBLANK ( [@y] )
+			        ),
+			        ALLSELECTED ( dCalendario )
+			    )
+			VAR ajuste = LINESTX ( pontos, [@y], dCalendario[IndiceMes] )
+			RETURN
+			    MAXX ( ajuste, [Slope1] )
+		formatString: \R\$ #,0
+		displayFolder: 4. Estatística
+		lineageTag: a777fc12-db0e-57d5-960f-8d0fff1a3794
+
+	measure 'R² Tendência Linear' =
+			VAR pontos =
+			    CALCULATETABLE (
+			        FILTER (
+			            ADDCOLUMNS ( VALUES ( dCalendario[IndiceMes] ), "@y", [Receita (GMV)] ),
+			            NOT ISBLANK ( [@y] )
+			        ),
+			        ALLSELECTED ( dCalendario )
+			    )
+			RETURN
+			    MAXX ( LINESTX ( pontos, [@y], dCalendario[IndiceMes] ), [CoefficientOfDetermination] )
+		formatString: 0.000
+		displayFolder: 4. Estatística
+		lineageTag: 07e2600a-5a48-5b73-b1d9-674bc2a0530e
+
+	/// Coeficiente de correlação de Pearson entre dias de atraso e nota, calculado em DAX.
+	measure 'Correlação Atraso x Nota (Pearson)' =
+			VAR t =
+			    FILTER (
+			        SELECTCOLUMNS (
+			            CALCULATETABLE ( fPedidos, fPedidos[Entregue] = 1 ),
+			            "x", fPedidos[AtrasoDias],
+			            "y", fPedidos[Nota]
+			        ),
+			        NOT ISBLANK ( [x] ) && NOT ISBLANK ( [y] )
+			    )
+			VAR mx = AVERAGEX ( t, [x] )
+			VAR my = AVERAGEX ( t, [y] )
+			VAR cov = SUMX ( t, ( [x] - mx ) * ( [y] - my ) )
+			VAR sx = SQRT ( SUMX ( t, ( [x] - mx ) ^ 2 ) )
+			VAR sy = SQRT ( SUMX ( t, ( [y] - my ) ^ 2 ) )
+			RETURN
+			    DIVIDE ( cov, sx * sy )
+		formatString: +0.000;-0.000;0.000
+		displayFolder: 4. Estatística
+		lineageTag: 33571539-fc8d-5e35-ac51-3a66985dd623
+
+	/// Gini dinâmico: G = 2Σ i·xᵢ / (nΣxᵢ) − (n+1)/n com vendedores ordenados. Responde a filtros de UF, categoria e período.
+	measure 'Gini Vendedores (DAX)' =
+			VAR t =
+			    FILTER (
+			        ADDCOLUMNS ( VALUES ( dVendedor[VendedorID] ), "@r", [Receita Produtos] ),
+			        [@r] > 0
+			    )
+			VAR n = COUNTROWS ( t )
+			VAR total = SUMX ( t, [@r] )
+			VAR ranqueado = ADDCOLUMNS ( t, "@i", RANKX ( t, [@r], , ASC, SKIP ) )
+			RETURN
+			    DIVIDE ( 2 * SUMX ( ranqueado, [@i] * [@r] ), n * total ) - DIVIDE ( n + 1, n )
+		formatString: 0.000
+		displayFolder: 4. Estatística
+		lineageTag: a579e133-ae47-5eee-b110-c305ed659685
+
+	/// G = 1 − 2∫L(x)dx pela regra do trapézio sobre a curva de Lorenz.
+	measure 'Gini Lorenz (integral trapézio)' =
+			VAR pontos =
+			    ADDCOLUMNS (
+			        ALL ( aLorenz ),
+			        "@xa", VAR x = aLorenz[PctVendedores] RETURN MAXX ( FILTER ( ALL ( aLorenz ), aLorenz[PctVendedores] < x ), aLorenz[PctVendedores] ),
+			        "@la", VAR xb = aLorenz[PctVendedores] RETURN MAXX ( FILTER ( ALL ( aLorenz ), aLorenz[PctVendedores] < xb ), aLorenz[PctReceita] )
+			    )
+			VAR area =
+			    SUMX (
+			        FILTER ( pontos, NOT ISBLANK ( [@xa] ) ),
+			        ( aLorenz[PctVendedores] - [@xa] ) * ( aLorenz[PctReceita] + [@la] ) / 2
+			    )
+			RETURN
+			    1 - 2 * area
+		formatString: 0.000
+		displayFolder: 4. Estatística
+		lineageTag: 871ab3ff-b0ec-59fe-a547-37270a50d38e
+
+	measure 'Lorenz L(x)' = AVERAGE ( aLorenz[PctReceita] )
+		formatString: 0.0%
+		displayFolder: 4. Estatística
+		lineageTag: 7c156d8d-6642-5477-acfa-78c5a017a9fa
+
+	measure 'Igualdade Perfeita' = AVERAGE ( aLorenz[PctVendedores] )
+		formatString: 0.0%
+		displayFolder: 4. Estatística
+		lineageTag: d40152b0-4ff8-506e-b941-d0614e1b076f
+
+	/// Kaplan-Meier: fração de pedidos ainda não entregues após t dias.
+	measure 'Sobrevivência KM' = AVERAGE ( aKaplanMeier[Sobrevivencia] )
+		formatString: 0.0%
+		displayFolder: 4. Estatística
+		lineageTag: e664e178-c40a-5c85-a4ad-c20c2e25d3ce
+
+	/// Patamar de base de nota ruim (entregas no prazo).
+	measure 'Risco L' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Risco_L" ) / 100
+		formatString: 0.0%
+		displayFolder: 5. Risco de atraso
+		lineageTag: a26fa056-3610-509d-9657-02e5e95c61b0
+
+	/// Teto de nota ruim (atrasos longos).
+	measure 'Risco U' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Risco_U" ) / 100
+		formatString: 0.0%
+		displayFolder: 5. Risco de atraso
+		lineageTag: 7a014352-1e87-580d-ae96-811149b9bb8e
+
+	measure 'Risco k' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Risco_k" )
+		formatString: 0.0000
+		displayFolder: 5. Risco de atraso
+		lineageTag: 5bde8eb6-5b67-5a78-b858-5b302eec3b71
+
+	/// Dia de atraso com maior efeito marginal (inflexão).
+	measure 'Risco x0' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Risco_x0" )
+		formatString: 0.0
+		displayFolder: 5. Risco de atraso
+		lineageTag: c0070387-d3ab-5ddb-9d9b-089f428a085c
+
+	/// max dp/dx = k(U − L)/4, em pontos percentuais por dia.
+	measure 'Efeito Marginal Máximo' = [Risco k] * ( [Risco U] - [Risco L] ) / 4
+		formatString: 0.0%
+		displayFolder: 5. Risco de atraso
+		lineageTag: 61f2409c-9a10-5579-bd91-283c580ff1ff
+
+	measure 'P(Nota Ruim) Modelo' = AVERAGE ( aRiscoAtraso[ProbNotaRuim] )
+		formatString: 0.0%
+		displayFolder: 5. Risco de atraso
+		lineageTag: ec21c4f0-c3e0-5fd3-8041-a4a201cf61a2
+
+	measure 'Efeito Marginal dp/dx' = AVERAGE ( aRiscoAtraso[EfeitoMarginal] )
+		formatString: 0.00%
+		displayFolder: 5. Risco de atraso
+		lineageTag: e0952cb9-0d56-533f-9f1c-a332ee8240f6
+
+	measure 'Dias de Atraso Simulados' = SELECTEDVALUE ( pAtraso[Dias Atraso], 3 )
+		formatString: 0
+		displayFolder: 5. Risco de atraso
+		lineageTag: 84e5e891-ad3b-5d71-bf4b-2d50acfb6818
+
+	/// p(x) = L + (U − L)/(1 + e^(−k(x − x0))).
+	measure 'P(Nota Ruim) Simulada' =
+			VAR x = [Dias de Atraso Simulados]
+			VAR L = [Risco L]
+			VAR U = [Risco U]
+			RETURN
+			    L + ( U - L ) / ( 1 + EXP ( - [Risco k] * ( x - [Risco x0] ) ) )
+		formatString: 0.0%
+		displayFolder: 5. Risco de atraso
+		lineageTag: 6d1288b8-0338-5543-a349-3ec352e491c5
+
+	/// Efeito marginal: quanto a probabilidade sobe com +1 dia de atraso.
+	measure 'dp/dx Simulado' =
+			VAR L = [Risco L]
+			VAR U = [Risco U]
+			VAR p = [P(Nota Ruim) Simulada]
+			RETURN
+			    [Risco k] * ( p - L ) * ( U - p ) / ( U - L )
+		formatString: 0.00%
+		displayFolder: 5. Risco de atraso
+		lineageTag: b0218fc8-194e-525b-81ca-cbab374aa215
+
+	measure 'Clientes RFM' = COUNTROWS ( aRFM )
+		formatString: #,0
+		displayFolder: 6. Clientes e frete
+		lineageTag: af84f60c-02e8-58d0-94ff-b57124d12a46
+
+	measure 'Recência Média (dias)' = AVERAGE ( aRFM[RecenciaDias] )
+		formatString: #,0
+		displayFolder: 6. Clientes e frete
+		lineageTag: ad9c2554-4c8f-5e5b-a8f8-3f9c684ca075
+
+	measure 'Frequência Média' = AVERAGE ( aRFM[Frequencia] )
+		formatString: 0.00
+		displayFolder: 6. Clientes e frete
+		lineageTag: db2190d5-9e2f-5479-a323-ea763805d698
+
+	measure 'Valor Médio RFM' = AVERAGE ( aRFM[Monetario] )
+		formatString: \R\$ #,0.00
+		displayFolder: 6. Clientes e frete
+		lineageTag: f5274f90-5fb2-5b54-bb93-b43356d7c5b0
+
+	measure '% Receita RFM' = DIVIDE ( SUM ( aRFM[Monetario] ), CALCULATE ( SUM ( aRFM[Monetario] ), ALL ( aRFM ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Clientes e frete
+		lineageTag: 2b705197-7021-594b-ae7f-8bd781ca5a8a
+
+	measure '% Clientes RFM' = DIVIDE ( [Clientes RFM], CALCULATE ( [Clientes RFM], ALL ( aRFM ) ) )
+		formatString: 0.0%
+		displayFolder: 6. Clientes e frete
+		lineageTag: 71b5d243-15bb-545f-b8e3-e087d9374cc3
+
+	measure 'Taxa de Recompra' = DIVIDE ( CALCULATE ( [Clientes RFM], aRFM[Frequencia] > 1 ), [Clientes RFM] )
+		formatString: 0.0%
+		displayFolder: 6. Clientes e frete
+		lineageTag: 1297afe7-6b07-55f2-a764-b4dbe247e40f
+
+	/// Derivada parcial do frete em relação ao peso no item mediano.
+	measure 'dFrete/dPeso (R$ por kg)' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Frete_dF_dPeso" )
+		formatString: \R\$ #,0.00
+		displayFolder: 6. Clientes e frete
+		lineageTag: 8e8f0e66-b208-52c2-a120-14c42b5478da
+
+	/// Derivada parcial do frete em relação à distância no item mediano.
+	measure 'dFrete/dDistância (R$ por 100 km)' = LOOKUPVALUE ( aParametros[Valor], aParametros[Parametro], "Frete_dF_dDist100km" )
+		formatString: \R\$ #,0.00
+		displayFolder: 6. Clientes e frete
+		lineageTag: b06c8444-d948-51bd-9f6a-40f549bbb3f1
+
+	column Coluna
+		dataType: int64
+		isHidden
+		lineageTag: 6f0d1599-821a-541d-b98d-8aca6003e3ed
+		summarizeBy: none
+		sourceColumn: [Coluna]
+
+		annotation SummarizationSetBy = User
+
+	partition _Medidas = calculated
+		mode: import
+		source = ROW ( "Coluna", 0 )
+
+	annotation PBI_Id = b82af2601cbf51b3b8a04254aa3e0641

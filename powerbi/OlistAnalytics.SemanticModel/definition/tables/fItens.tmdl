@@ -1,0 +1,103 @@
+/// Um registro por item do pedido. Filtrado pelo calendário via fPedidos.
+table fItens
+	lineageTag: 8d829b39-6ea3-5938-a4d5-e9aeb23e3c39
+
+	column PedidoID
+		dataType: string
+		isHidden
+		lineageTag: fcd633bd-e169-5b7d-9cca-33ac4d700144
+		summarizeBy: none
+		sourceColumn: PedidoID
+
+		annotation SummarizationSetBy = User
+
+	column ItemSeq
+		dataType: int64
+		lineageTag: 676c8dcb-9c82-5bb4-afcd-f2f4555ca9c9
+		summarizeBy: none
+		sourceColumn: ItemSeq
+
+		annotation SummarizationSetBy = User
+
+	column ProdutoID
+		dataType: string
+		isHidden
+		lineageTag: ad401bd8-df27-5770-85d4-1c6afe2d3619
+		summarizeBy: none
+		sourceColumn: ProdutoID
+
+		annotation SummarizationSetBy = User
+
+	column VendedorID
+		dataType: string
+		isHidden
+		lineageTag: f45ed877-7df9-5eb4-a57f-4ed00d444e21
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = User
+
+	column DataCompra
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 4790eb2c-c49f-5abc-97f2-4be07a31fd0c
+		summarizeBy: none
+		sourceColumn: DataCompra
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Preco
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 09bd32a0-ed31-5cbe-be23-3cd89d87cce6
+		summarizeBy: none
+		sourceColumn: Preco
+
+		annotation SummarizationSetBy = User
+
+	column Frete
+		dataType: double
+		formatString: #,0.00
+		lineageTag: e42c73b9-30ad-5d67-9e84-4e8d3c7e3d89
+		summarizeBy: none
+		sourceColumn: Frete
+
+		annotation SummarizationSetBy = User
+
+	column DistanciaKm
+		dataType: double
+		formatString: #,0
+		lineageTag: c462bc0f-b4f9-51d1-b39d-79bace5d8c36
+		summarizeBy: none
+		sourceColumn: DistanciaKm
+
+		annotation SummarizationSetBy = User
+
+	column MesmaUF
+		dataType: int64
+		lineageTag: 05d900ee-d5b1-5427-96c2-1c3115e22d8e
+		summarizeBy: none
+		sourceColumn: MesmaUF
+
+		annotation SummarizationSetBy = User
+
+	column Valido
+		dataType: int64
+		lineageTag: 1fa1f668-6a61-552d-8823-6d0c1deaf779
+		summarizeBy: none
+		sourceColumn: Valido
+
+		annotation SummarizationSetBy = User
+
+	partition fItens = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("fItens.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"PedidoID", type text}, {"ItemSeq", Int64.Type}, {"ProdutoID", type text}, {"VendedorID", type text}, {"DataCompra", type date}, {"Preco", type number}, {"Frete", type number}, {"DistanciaKm", type number}, {"MesmaUF", Int64.Type}, {"Valido", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

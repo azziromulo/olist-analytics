@@ -1,0 +1,63 @@
+/// Saída Python: testes de hipótese com tamanho de efeito.
+table aTestesHipotese
+	lineageTag: 89de32c3-8eef-5c39-bcde-c24413bea0f8
+
+	column teste
+		dataType: string
+		lineageTag: 64909de9-857c-58dc-92a8-f2930188bed6
+		summarizeBy: none
+		sourceColumn: teste
+
+		annotation SummarizationSetBy = User
+
+	column pergunta
+		dataType: string
+		lineageTag: 0f18828a-c8e6-5ed2-8001-f50e8e88ad91
+		summarizeBy: none
+		sourceColumn: pergunta
+
+		annotation SummarizationSetBy = User
+
+	column estatistica
+		dataType: string
+		lineageTag: be87fad1-7252-5b67-8057-165d4d9989da
+		summarizeBy: none
+		sourceColumn: estatistica
+
+		annotation SummarizationSetBy = User
+
+	column p
+		dataType: double
+		formatString: 0.000
+		lineageTag: 5d2d9571-d15e-5c2d-bb1c-8bcb6ebc6e5a
+		summarizeBy: none
+		sourceColumn: p
+
+		annotation SummarizationSetBy = User
+
+	column efeito
+		dataType: string
+		lineageTag: 2a5c6ae2-fad6-51a7-97fd-b469d5bced8f
+		summarizeBy: none
+		sourceColumn: efeito
+
+		annotation SummarizationSetBy = User
+
+	column conclusao
+		dataType: string
+		lineageTag: 8ca718dd-0f42-5c87-a0bb-668f80a9a441
+		summarizeBy: none
+		sourceColumn: conclusao
+
+		annotation SummarizationSetBy = User
+
+	partition aTestesHipotese = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aTestesHipotese.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"teste", type text}, {"pergunta", type text}, {"estatistica", type text}, {"p", type number}, {"efeito", type text}, {"conclusao", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

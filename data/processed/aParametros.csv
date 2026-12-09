@@ -1,0 +1,14 @@
+Parametro,Valor
+Logistica_K_mil,296.93
+Logistica_r,0.0496
+Logistica_t0,29.8
+Logistica_R2,0.685
+Risco_L,9.37
+Risco_U,80.44
+Risco_k,0.8082
+Risco_x0,3.65
+Gini_Vendedores,0.791
+Frete_R2,0.517
+Frete_dF_dPeso,4.82
+Frete_dF_dDist100km,1.04
+RFM_Recompra_pct,3.04

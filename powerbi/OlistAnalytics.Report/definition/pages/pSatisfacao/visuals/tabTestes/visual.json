@@ -1,0 +1,102 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tabTestes",
+  "position": {
+    "x": 632,
+    "y": 502,
+    "z": 11000,
+    "height": 202,
+    "width": 624,
+    "tabOrder": 11000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aTestesHipotese"
+                    }
+                  },
+                  "Property": "pergunta"
+                }
+              },
+              "queryRef": "aTestesHipotese.pergunta",
+              "nativeQueryRef": "pergunta"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aTestesHipotese"
+                    }
+                  },
+                  "Property": "teste"
+                }
+              },
+              "queryRef": "aTestesHipotese.teste",
+              "nativeQueryRef": "teste"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aTestesHipotese"
+                    }
+                  },
+                  "Property": "efeito"
+                }
+              },
+              "queryRef": "aTestesHipotese.efeito",
+              "nativeQueryRef": "efeito"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aTestesHipotese"
+                    }
+                  },
+                  "Property": "conclusao"
+                }
+              },
+              "queryRef": "aTestesHipotese.conclusao",
+              "nativeQueryRef": "conclusao"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Testes de hipótese'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

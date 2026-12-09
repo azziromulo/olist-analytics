@@ -1,0 +1,19 @@
+/// Parâmetro what-if: dias de atraso para o simulador de risco de nota ruim.
+table pAtraso
+	lineageTag: e14a2278-499c-526e-89c9-fd3a5c387813
+
+	column 'Dias Atraso'
+		dataType: int64
+		formatString: 0
+		lineageTag: a9f313ad-2fc7-552b-b74d-13b4e10c2a39
+		summarizeBy: none
+		sourceColumn: [Dias Atraso]
+
+		annotation SummarizationSetBy = User
+
+	partition pAtraso = calculated
+		mode: import
+		source =
+				SELECTCOLUMNS ( GENERATESERIES ( -10, 30, 1 ), "Dias Atraso", [Value] )
+
+	annotation PBI_Id = 6bfab2c6668559e3a8699e7693cfa1fa

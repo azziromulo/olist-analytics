@@ -1,0 +1,32 @@
+/// Saída Python: curva de Lorenz da receita por vendedor (101 pontos).
+table aLorenz
+	lineageTag: 5c6c6880-834e-5e26-85e6-46a592a4ca64
+
+	column PctVendedores
+		dataType: double
+		formatString: 0%
+		lineageTag: 39003546-96cd-5bd4-8db0-9aa2338c19ce
+		summarizeBy: none
+		sourceColumn: PctVendedores
+
+		annotation SummarizationSetBy = User
+
+	column PctReceita
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 5e386e1a-5c6d-5f3f-bf6d-794b8782ade1
+		summarizeBy: none
+		sourceColumn: PctReceita
+
+		annotation SummarizationSetBy = User
+
+	partition aLorenz = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aLorenz.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"PctVendedores", type number}, {"PctReceita", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

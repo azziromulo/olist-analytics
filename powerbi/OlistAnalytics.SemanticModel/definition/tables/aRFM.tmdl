@@ -1,0 +1,55 @@
+/// Saída Python: RFM por cliente único e segmento K-Means.
+table aRFM
+	lineageTag: 23cd4d16-8050-5f48-bf8c-9f6c39b37525
+
+	column ClienteUnicoID
+		dataType: string
+		lineageTag: 2ece843e-f29c-5b89-a584-5629781b8780
+		summarizeBy: none
+		sourceColumn: ClienteUnicoID
+
+		annotation SummarizationSetBy = User
+
+	column RecenciaDias
+		dataType: int64
+		lineageTag: 724e23b5-cb98-5d55-9c1f-73547b207caa
+		summarizeBy: none
+		sourceColumn: RecenciaDias
+
+		annotation SummarizationSetBy = User
+
+	column Frequencia
+		dataType: int64
+		lineageTag: 7eac672d-7d3e-5d5c-b295-19ac8f501851
+		summarizeBy: none
+		sourceColumn: Frequencia
+
+		annotation SummarizationSetBy = User
+
+	column Monetario
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 6cbf4227-cea6-532a-b450-2bdbbc311767
+		summarizeBy: none
+		sourceColumn: Monetario
+
+		annotation SummarizationSetBy = User
+
+	column Segmento
+		dataType: string
+		lineageTag: dfe9eb6f-b18a-592c-a088-7e5891a371c7
+		summarizeBy: none
+		sourceColumn: Segmento
+
+		annotation SummarizationSetBy = User
+
+	partition aRFM = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aRFM.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"ClienteUnicoID", type text}, {"RecenciaDias", Int64.Type}, {"Frequencia", Int64.Type}, {"Monetario", type number}, {"Segmento", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

@@ -1,0 +1,9 @@
+variavel,coef,odds,lo,hi,p
+Pedido atrasado (sim/não),1.6367,5.138,4.769,5.536,0.0
+Dias de atraso (+1 dia),0.016,1.016,1.009,1.023,1.22e-05
+Tempo total de entrega (+1 dia),0.0415,1.042,1.039,1.046,2.27e-151
+Itens no pedido (+1),0.4727,1.604,1.551,1.66,1.79e-162
+Mais de um vendedor,1.7177,5.572,4.935,6.29,1.56e-169
+Frete % do produto (+1 p.p.),0.0002,1.0,0.999,1.001,0.672
+log(valor do pedido),0.0368,1.037,1.003,1.073,0.0312
+Pago com boleto,-0.1185,0.888,0.843,0.936,9.25e-06

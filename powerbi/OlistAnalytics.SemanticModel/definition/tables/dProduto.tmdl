@@ -1,0 +1,65 @@
+/// Dimensão de produtos com categoria em português.
+table dProduto
+	lineageTag: ac98a9c0-83aa-509f-9dbe-55fc87858d44
+
+	column ProdutoID
+		dataType: string
+		lineageTag: c8981ec1-a376-5854-9a31-da608d877e80
+		summarizeBy: none
+		sourceColumn: ProdutoID
+
+		annotation SummarizationSetBy = User
+
+	column Categoria
+		dataType: string
+		lineageTag: a589b883-f83c-57f1-870b-6dfd56681fa1
+		summarizeBy: none
+		sourceColumn: Categoria
+
+		annotation SummarizationSetBy = User
+
+	column CategoriaEN
+		dataType: string
+		lineageTag: c4501a91-4a77-5ef3-97cb-18d26f92674a
+		summarizeBy: none
+		sourceColumn: CategoriaEN
+
+		annotation SummarizationSetBy = User
+
+	column PesoKg
+		dataType: double
+		formatString: 0.000
+		lineageTag: 652f454e-cd63-5f35-b829-9ec99c7c8381
+		summarizeBy: none
+		sourceColumn: PesoKg
+
+		annotation SummarizationSetBy = User
+
+	column VolumeLitros
+		dataType: double
+		formatString: 0.00
+		lineageTag: 78ffdd84-0e72-5f4e-8b37-31e691cc2b8f
+		summarizeBy: none
+		sourceColumn: VolumeLitros
+
+		annotation SummarizationSetBy = User
+
+	column QtdFotos
+		dataType: double
+		formatString: 0
+		lineageTag: b07e6f31-4404-57ee-9818-811e3590cd9b
+		summarizeBy: none
+		sourceColumn: QtdFotos
+
+		annotation SummarizationSetBy = User
+
+	partition dProduto = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("dProduto.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"ProdutoID", type text}, {"Categoria", type text}, {"CategoriaEN", type text}, {"PesoKg", type number}, {"VolumeLitros", type number}, {"QtdFotos", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

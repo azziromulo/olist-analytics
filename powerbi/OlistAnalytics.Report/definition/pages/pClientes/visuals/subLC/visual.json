@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "subLC",
+  "position": {
+    "x": 24,
+    "y": 50,
+    "z": 2000,
+    "height": 24,
+    "width": 1232,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "Kaplan-Meier: Ŝ(t) = Π (1 − dᵢ/nᵢ)   ·   Gini: G = 1 − 2∫₀¹ L(x) dx   ·   RFM + K-Means (k = 4, silhueta)",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#9C9C9C"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

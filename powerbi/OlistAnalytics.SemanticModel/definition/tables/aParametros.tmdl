@@ -1,0 +1,31 @@
+/// Saída Python: parâmetros estimados (logística, risco, Gini, frete).
+table aParametros
+	lineageTag: 585fe61a-fc1d-5211-994a-5f4b16e11c8e
+
+	column Parametro
+		dataType: string
+		lineageTag: 8699d98d-3852-5eac-a17f-6ea26c701990
+		summarizeBy: none
+		sourceColumn: Parametro
+
+		annotation SummarizationSetBy = User
+
+	column Valor
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 1de59b57-ac6e-5507-a6c3-55017660f719
+		summarizeBy: none
+		sourceColumn: Valor
+
+		annotation SummarizationSetBy = User
+
+	partition aParametros = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aParametros.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"Parametro", type text}, {"Valor", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

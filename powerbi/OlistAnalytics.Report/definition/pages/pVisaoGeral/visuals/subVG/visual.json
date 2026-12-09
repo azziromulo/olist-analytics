@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "subVG",
+  "position": {
+    "x": 24,
+    "y": 50,
+    "z": 2000,
+    "height": 24,
+    "width": 1100,
+    "tabOrder": 2000
+  },
+  "visual": {
+    "visualType": "textbox",
+    "objects": {
+      "general": [
+        {
+          "properties": {
+            "paragraphs": [
+              {
+                "textRuns": [
+                  {
+                    "value": "KPIs de jan–ago/2018 vs jan–ago/2017 (filtro de visual Ano = 2018). GMV = produtos + frete, só pedidos válidos.",
+                    "textStyle": {
+                      "fontSize": "10pt",
+                      "color": "#9C9C9C"
+                    }
+                  }
+                ]
+              }
+            ]
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

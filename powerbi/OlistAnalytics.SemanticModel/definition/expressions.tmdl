@@ -1,0 +1,21 @@
+/// Pasta (ou URL raw do GitHub) onde estão os CSVs de data/processed. Ex.: C:\olist-analytics\data\processed
+expression PastaDados = "https://raw.githubusercontent.com/azziromulo/olist-analytics/main/data/processed" meta [IsParameterQuery=true, Type="Text", IsParameterQueryRequired=true]
+	lineageTag: 2164a294-3bb2-5afd-a224-90b7b3fb046b
+
+	annotation PBI_ResultType = Text
+
+	annotation PBI_NavigationStepName = Navigation
+
+/// Lê um CSV de PastaDados (aceita URL http(s) ou pasta local) e promove o cabeçalho.
+expression fnLerCSV =
+		(arquivo as text) as table =>
+		let
+		    Origem = if Text.StartsWith(PastaDados, "http") then Web.Contents(PastaDados & "/" & arquivo) else File.Contents(PastaDados & "\" & arquivo),
+		    Csv = Csv.Document(Origem, [Delimiter = ",", Encoding = 65001, QuoteStyle = QuoteStyle.Csv]),
+		    Cabecalho = Table.PromoteHeaders(Csv, [PromoteAllScalars = true])
+		in
+		    Cabecalho
+	lineageTag: 90f9e425-c4c2-500d-9a83-603226b2565d
+
+	annotation PBI_ResultType = Function
+

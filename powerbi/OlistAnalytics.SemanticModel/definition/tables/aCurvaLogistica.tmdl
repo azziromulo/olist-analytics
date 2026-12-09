@@ -1,0 +1,87 @@
+/// Saída Python: receita semanal, curva logística ajustada e derivadas analíticas/numéricas.
+table aCurvaLogistica
+	lineageTag: a69d65b2-faa8-5b02-91ed-4226c800ce87
+
+	column Semana
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		lineageTag: 25122fe1-2b13-5517-a2f3-76d5b24650e8
+		summarizeBy: none
+		sourceColumn: Semana
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Indice
+		dataType: double
+		formatString: 0
+		lineageTag: c4decf2f-f8e4-50a0-a707-fac6b693207f
+		summarizeBy: none
+		sourceColumn: Indice
+
+		annotation SummarizationSetBy = User
+
+	column ReceitaRealMil
+		dataType: double
+		formatString: #,0.0
+		lineageTag: c645e7c2-c849-5e1a-a6dc-1675bf7cc407
+		summarizeBy: none
+		sourceColumn: ReceitaRealMil
+
+		annotation SummarizationSetBy = User
+
+	column ReceitaAjustadaMil
+		dataType: double
+		formatString: #,0.0
+		lineageTag: 161f8bf8-dd10-5716-a0bc-de3f36ce8a22
+		summarizeBy: none
+		sourceColumn: ReceitaAjustadaMil
+
+		annotation SummarizationSetBy = User
+
+	column Derivada1
+		dataType: double
+		formatString: 0.000
+		lineageTag: 212a4598-e026-521e-9da5-bca1da639ccc
+		summarizeBy: none
+		sourceColumn: Derivada1
+
+		annotation SummarizationSetBy = User
+
+	column Derivada2
+		dataType: double
+		formatString: 0.0000
+		lineageTag: 1a65e0b1-2980-55b8-a61f-b3b35949362d
+		summarizeBy: none
+		sourceColumn: Derivada2
+
+		annotation SummarizationSetBy = User
+
+	column Derivada1Numerica
+		dataType: double
+		formatString: 0.000
+		lineageTag: 447855fa-2085-515f-8bc6-9146d48aa156
+		summarizeBy: none
+		sourceColumn: Derivada1Numerica
+
+		annotation SummarizationSetBy = User
+
+	column Tipo
+		dataType: string
+		lineageTag: 32bedb51-de68-59f9-9c96-7f7ff0f7beed
+		summarizeBy: none
+		sourceColumn: Tipo
+
+		annotation SummarizationSetBy = User
+
+	partition aCurvaLogistica = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aCurvaLogistica.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"Semana", type date}, {"Indice", type number}, {"ReceitaRealMil", type number}, {"ReceitaAjustadaMil", type number}, {"Derivada1", type number}, {"Derivada2", type number}, {"Derivada1Numerica", type number}, {"Tipo", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

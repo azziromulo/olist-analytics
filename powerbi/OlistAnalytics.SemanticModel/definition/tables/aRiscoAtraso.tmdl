@@ -1,0 +1,41 @@
+/// Saída Python: P(nota ≤ 2) por dias de atraso (logística 4P, MLE) e efeito marginal dp/dx.
+table aRiscoAtraso
+	lineageTag: 2a279014-eb8e-5d6d-be5c-d0526172ed8c
+
+	column AtrasoDias
+		dataType: double
+		formatString: 0.0
+		lineageTag: 0659f9fa-751b-56d3-bd77-04d2ac77f289
+		summarizeBy: none
+		sourceColumn: AtrasoDias
+
+		annotation SummarizationSetBy = User
+
+	column ProbNotaRuim
+		dataType: double
+		formatString: 0.0%
+		lineageTag: ecf3141b-999e-5c8d-93e2-fb689e4da921
+		summarizeBy: none
+		sourceColumn: ProbNotaRuim
+
+		annotation SummarizationSetBy = User
+
+	column EfeitoMarginal
+		dataType: double
+		formatString: 0.00%
+		lineageTag: 52018ab2-5233-559f-b44a-1f6d432eaca9
+		summarizeBy: none
+		sourceColumn: EfeitoMarginal
+
+		annotation SummarizationSetBy = User
+
+	partition aRiscoAtraso = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aRiscoAtraso.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"AtrasoDias", type number}, {"ProbNotaRuim", type number}, {"EfeitoMarginal", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

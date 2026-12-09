@@ -1,0 +1,208 @@
+/// Um registro por pedido (grão do pedido).
+table fPedidos
+	lineageTag: 86326c47-7311-5172-97ef-5874a84af42c
+
+	column PedidoID
+		dataType: string
+		lineageTag: 791d392a-3f39-53cc-9117-1e3f35779d7a
+		summarizeBy: none
+		sourceColumn: PedidoID
+
+		annotation SummarizationSetBy = User
+
+	column ClienteUnicoID
+		dataType: string
+		lineageTag: adce5642-dba4-5286-9a89-94376de6d398
+		summarizeBy: none
+		sourceColumn: ClienteUnicoID
+
+		annotation SummarizationSetBy = User
+
+	column UF
+		dataType: string
+		isHidden
+		lineageTag: d67a2761-8bdd-5192-89b3-c3fbb8f91ae5
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = User
+
+	column Status
+		dataType: string
+		lineageTag: 5a526ded-019d-55ab-8a25-895a7cff7101
+		summarizeBy: none
+		sourceColumn: Status
+
+		annotation SummarizationSetBy = User
+
+	column DataCompra
+		dataType: dateTime
+		formatString: dd/MM/yyyy
+		isHidden
+		lineageTag: 3e732f66-afdb-51cf-a5db-9bc1ff355c64
+		summarizeBy: none
+		sourceColumn: DataCompra
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column HoraCompra
+		dataType: int64
+		lineageTag: cac69738-70e8-5e2c-a6f8-6ce43e020588
+		summarizeBy: none
+		sourceColumn: HoraCompra
+
+		annotation SummarizationSetBy = User
+
+	column Produtos
+		dataType: double
+		formatString: #,0.00
+		lineageTag: c1b25e08-6688-5d3f-b342-83aced4804fe
+		summarizeBy: none
+		sourceColumn: Produtos
+
+		annotation SummarizationSetBy = User
+
+	column Frete
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 399be93f-9dcd-5033-905b-2ee9973a18c4
+		summarizeBy: none
+		sourceColumn: Frete
+
+		annotation SummarizationSetBy = User
+
+	column GMV
+		dataType: double
+		formatString: #,0.00
+		lineageTag: f8dbbd71-c2d5-51ce-b844-3ed32a78619a
+		summarizeBy: none
+		sourceColumn: GMV
+
+		annotation SummarizationSetBy = User
+
+	column ValorPago
+		dataType: double
+		formatString: #,0.00
+		lineageTag: 65343e7c-4c2e-5242-abf5-f2b72548bd25
+		summarizeBy: none
+		sourceColumn: ValorPago
+
+		annotation SummarizationSetBy = User
+
+	column Parcelas
+		dataType: double
+		formatString: 0
+		lineageTag: a01f1fb2-cddb-5111-84b9-9fdbbc617fec
+		summarizeBy: none
+		sourceColumn: Parcelas
+
+		annotation SummarizationSetBy = User
+
+	column FormaPagamento
+		dataType: string
+		lineageTag: 33521738-dcb7-50b2-901a-bfd39564862e
+		summarizeBy: none
+		sourceColumn: FormaPagamento
+
+		annotation SummarizationSetBy = User
+
+	column QtdItens
+		dataType: double
+		formatString: 0
+		lineageTag: c945f721-9ab6-5801-8d58-12e72a5cf5f9
+		summarizeBy: none
+		sourceColumn: QtdItens
+
+		annotation SummarizationSetBy = User
+
+	column QtdVendedores
+		dataType: double
+		formatString: 0
+		lineageTag: 1f1fff4f-485f-5be8-b46f-42f37528b3a1
+		summarizeBy: none
+		sourceColumn: QtdVendedores
+
+		annotation SummarizationSetBy = User
+
+	column DiasEntrega
+		dataType: double
+		formatString: 0.0
+		lineageTag: 49992b5f-d3fd-5243-a22a-2a7ca87893c5
+		summarizeBy: none
+		sourceColumn: DiasEntrega
+
+		annotation SummarizationSetBy = User
+
+	column AtrasoDias
+		dataType: double
+		formatString: 0.0
+		lineageTag: cd80b27c-0d31-5b32-b172-a2df4e71f326
+		summarizeBy: none
+		sourceColumn: AtrasoDias
+
+		annotation SummarizationSetBy = User
+
+	column Entregue
+		dataType: int64
+		lineageTag: c0fb6642-bc26-5de9-9fec-c5711a0735a9
+		summarizeBy: none
+		sourceColumn: Entregue
+
+		annotation SummarizationSetBy = User
+
+	column NoPrazo
+		dataType: double
+		formatString: 0
+		lineageTag: b4118011-d56d-5874-9ac6-f25172c87c85
+		summarizeBy: none
+		sourceColumn: NoPrazo
+
+		annotation SummarizationSetBy = User
+
+	column Valido
+		dataType: int64
+		lineageTag: f1d303fc-fd88-536e-8b0b-099ffd0e601a
+		summarizeBy: none
+		sourceColumn: Valido
+
+		annotation SummarizationSetBy = User
+
+	column Nota
+		dataType: double
+		formatString: 0
+		lineageTag: aa523039-6a1c-5f4d-8515-4f5deaccd9c3
+		summarizeBy: none
+		sourceColumn: Nota
+
+		annotation SummarizationSetBy = User
+
+	column NotaRuim
+		dataType: double
+		formatString: 0
+		lineageTag: 1f60ddef-8f22-5cd0-898c-4003923b3735
+		summarizeBy: none
+		sourceColumn: NotaRuim
+
+		annotation SummarizationSetBy = User
+
+	column DistanciaKm
+		dataType: double
+		formatString: #,0
+		lineageTag: 1d3b0bd0-2756-5a4c-9c43-d6591ff2099d
+		summarizeBy: none
+		sourceColumn: DistanciaKm
+
+		annotation SummarizationSetBy = User
+
+	partition fPedidos = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("fPedidos.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"PedidoID", type text}, {"ClienteUnicoID", type text}, {"UF", type text}, {"Status", type text}, {"DataCompra", type date}, {"HoraCompra", Int64.Type}, {"Produtos", type number}, {"Frete", type number}, {"GMV", type number}, {"ValorPago", type number}, {"Parcelas", type number}, {"FormaPagamento", type text}, {"QtdItens", type number}, {"QtdVendedores", type number}, {"DiasEntrega", type number}, {"AtrasoDias", type number}, {"Entregue", Int64.Type}, {"NoPrazo", type number}, {"Valido", Int64.Type}, {"Nota", type number}, {"NotaRuim", type number}, {"DistanciaKm", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

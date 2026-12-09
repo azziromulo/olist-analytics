@@ -1,0 +1,116 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/visualContainer/2.4.0/schema.json",
+  "name": "tabLogit",
+  "position": {
+    "x": 24,
+    "y": 502,
+    "z": 10000,
+    "height": 202,
+    "width": 600,
+    "tabOrder": 10000
+  },
+  "visual": {
+    "visualType": "tableEx",
+    "query": {
+      "queryState": {
+        "Values": {
+          "projections": [
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aLogitOddsRatio"
+                    }
+                  },
+                  "Property": "variavel"
+                }
+              },
+              "queryRef": "aLogitOddsRatio.variavel",
+              "nativeQueryRef": "variavel"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aLogitOddsRatio"
+                    }
+                  },
+                  "Property": "odds"
+                }
+              },
+              "queryRef": "aLogitOddsRatio.odds",
+              "nativeQueryRef": "odds"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aLogitOddsRatio"
+                    }
+                  },
+                  "Property": "lo"
+                }
+              },
+              "queryRef": "aLogitOddsRatio.lo",
+              "nativeQueryRef": "lo"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aLogitOddsRatio"
+                    }
+                  },
+                  "Property": "hi"
+                }
+              },
+              "queryRef": "aLogitOddsRatio.hi",
+              "nativeQueryRef": "hi"
+            },
+            {
+              "field": {
+                "Column": {
+                  "Expression": {
+                    "SourceRef": {
+                      "Entity": "aLogitOddsRatio"
+                    }
+                  },
+                  "Property": "p"
+                }
+              },
+              "queryRef": "aLogitOddsRatio.p",
+              "nativeQueryRef": "p"
+            }
+          ]
+        }
+      }
+    },
+    "visualContainerObjects": {
+      "title": [
+        {
+          "properties": {
+            "show": {
+              "expr": {
+                "Literal": {
+                  "Value": "true"
+                }
+              }
+            },
+            "text": {
+              "expr": {
+                "Literal": {
+                  "Value": "'Regressão logística multivariada · odds ratio (IC 95%)'"
+                }
+              }
+            }
+          }
+        }
+      ]
+    },
+    "drillFilterOtherVisuals": true
+  }
+}

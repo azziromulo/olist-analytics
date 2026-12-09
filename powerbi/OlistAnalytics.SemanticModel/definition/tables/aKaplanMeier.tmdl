@@ -1,0 +1,39 @@
+/// Saída Python: estimador de Kaplan-Meier do tempo até a entrega, por região.
+table aKaplanMeier
+	lineageTag: a292303f-4f3b-5aac-90b9-a4677cf78cf2
+
+	column Regiao
+		dataType: string
+		lineageTag: 1bcefb95-128c-5037-b11c-c44554293e98
+		summarizeBy: none
+		sourceColumn: Regiao
+
+		annotation SummarizationSetBy = User
+
+	column Dia
+		dataType: int64
+		lineageTag: f2a50e04-1e11-5942-afd5-9a6ea5024d30
+		summarizeBy: none
+		sourceColumn: Dia
+
+		annotation SummarizationSetBy = User
+
+	column Sobrevivencia
+		dataType: double
+		formatString: 0.0%
+		lineageTag: 1478bf8c-9703-5d86-82a2-6e898b8517fd
+		summarizeBy: none
+		sourceColumn: Sobrevivencia
+
+		annotation SummarizationSetBy = User
+
+	partition aKaplanMeier = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("aKaplanMeier.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"Regiao", type text}, {"Dia", Int64.Type}, {"Sobrevivencia", type number}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

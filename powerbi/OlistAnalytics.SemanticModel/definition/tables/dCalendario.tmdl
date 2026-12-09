@@ -1,0 +1,130 @@
+/// Calendário (set/2016 a ago/2018). Marcado como tabela de datas. SemanaLogistica = t da curva logística em semanas.
+table dCalendario
+	dataCategory: Time
+	lineageTag: 77325242-768b-5835-bfaa-6c929302a877
+
+	column Data
+		dataType: dateTime
+		isKey
+		formatString: dd/MM/yyyy
+		lineageTag: db85bf56-6cbb-5ed9-84a2-72fa5c523e8d
+		summarizeBy: none
+		sourceColumn: [Data]
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Ano
+		dataType: int64
+		formatString: 0
+		lineageTag: 139fc13d-5800-5ad7-b25a-0220c8342c94
+		summarizeBy: none
+		sourceColumn: [Ano]
+
+		annotation SummarizationSetBy = User
+
+	column MesNum
+		dataType: int64
+		formatString: 0
+		lineageTag: 8c9b93f4-251a-557d-b9a0-d935f65271c0
+		summarizeBy: none
+		sourceColumn: [MesNum]
+
+		annotation SummarizationSetBy = User
+
+	column MesNome
+		dataType: string
+		lineageTag: 9c34d5c2-3738-5d6b-9420-5e5c83eb72e1
+		summarizeBy: none
+		sourceColumn: [MesNome]
+		sortByColumn: MesNum
+
+		annotation SummarizationSetBy = User
+
+	column AnoMes
+		dataType: string
+		lineageTag: ac302265-e5da-5fd7-99fb-73b219097eeb
+		summarizeBy: none
+		sourceColumn: [AnoMes]
+
+		annotation SummarizationSetBy = User
+
+	column InicioMes
+		dataType: dateTime
+		formatString: mmm/yy
+		lineageTag: 523f37e2-7a45-53e7-bfe9-3bd41b7ae906
+		summarizeBy: none
+		sourceColumn: [InicioMes]
+
+		annotation SummarizationSetBy = User
+
+		annotation UnderlyingDateTimeDataType = Date
+
+	column Trimestre
+		dataType: string
+		lineageTag: b9d8c4e2-e313-5b81-89cf-7ab22f8812f2
+		summarizeBy: none
+		sourceColumn: [Trimestre]
+
+		annotation SummarizationSetBy = User
+
+	column DiaSemanaNum
+		dataType: int64
+		formatString: 0
+		isHidden
+		lineageTag: 818350ca-ae0b-5a51-9ec8-1fe2cf6eefc7
+		summarizeBy: none
+		sourceColumn: [DiaSemanaNum]
+
+		annotation SummarizationSetBy = User
+
+	column DiaSemana
+		dataType: string
+		lineageTag: 03a39ece-a55c-5cfd-b6ae-cb1f60c3e127
+		summarizeBy: none
+		sourceColumn: [DiaSemana]
+		sortByColumn: DiaSemanaNum
+
+		annotation SummarizationSetBy = User
+
+	column IndiceMes
+		dataType: int64
+		formatString: 0
+		lineageTag: b8d32d03-c887-5549-855f-dabae52191d0
+		summarizeBy: none
+		sourceColumn: [IndiceMes]
+
+		annotation SummarizationSetBy = User
+
+	column SemanaLogistica
+		dataType: double
+		formatString: 0.00
+		isHidden
+		lineageTag: dbccd1c6-082d-5dd4-a8d9-f9dc95e6f988
+		summarizeBy: none
+		sourceColumn: [SemanaLogistica]
+
+		annotation SummarizationSetBy = User
+
+	partition dCalendario = calculated
+		mode: import
+		source =
+				VAR Base = CALENDAR ( DATE ( 2016, 9, 1 ), DATE ( 2018, 8, 31 ) )
+				RETURN
+				    SELECTCOLUMNS (
+				        Base,
+				        "Data", [Date],
+				        "Ano", YEAR ( [Date] ),
+				        "MesNum", MONTH ( [Date] ),
+				        "MesNome", SWITCH ( MONTH ( [Date] ), 1, "jan", 2, "fev", 3, "mar", 4, "abr", 5, "mai", 6, "jun", 7, "jul", 8, "ago", 9, "set", 10, "out", 11, "nov", "dez" ),
+				        "AnoMes", FORMAT ( [Date], "yyyy-mm" ),
+				        "InicioMes", DATE ( YEAR ( [Date] ), MONTH ( [Date] ), 1 ),
+				        "Trimestre", "T" & QUARTER ( [Date] ),
+				        "DiaSemanaNum", WEEKDAY ( [Date], 2 ),
+				        "DiaSemana", SWITCH ( WEEKDAY ( [Date], 2 ), 1, "seg", 2, "ter", 3, "qua", 4, "qui", 5, "sex", 6, "sáb", "dom" ),
+				        "IndiceMes", ( YEAR ( [Date] ) - 2017 ) * 12 + MONTH ( [Date] ) - 1,
+				        "SemanaLogistica", DIVIDE ( INT ( [Date] ) - INT ( DATE ( 2017, 1, 8 ) ), 7 )
+				    )
+
+	annotation PBI_Id = 5bad29d29dff5b9c985fa53e9230286c

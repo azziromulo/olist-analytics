@@ -1,0 +1,6 @@
+teste,pergunta,estatistica,p,efeito,conclusao
+Mann-Whitney U,A nota muda quando o pedido atrasa?,U = 539.688.244,0.0,"r rank-bisserial = 0,56","Nota média 4,28 no prazo vs 2,55 com atraso"
+Qui-quadrado de independência,Atraso e nota ruim são independentes?,χ² = 12.820 (gl = 1),0.0,"V de Cramér = 0,36",Associação forte: rejeita-se a independência
+Kruskal-Wallis,O prazo de entrega difere entre regiões?,H = 14.810,0.0,"ε² = 0,15","Mediana de 8,7 dias (Sudeste) a 20,2 dias (Norte)"
+t de Welch + bootstrap,O ticket médio de 2018 é diferente do de 2017?,"t = 1,18",0.239,"Δ = R$ 2,07 (IC95% -1,37 a 5,34)","Ticket R$ 158,45 → R$ 160,53 (jan–ago): diferença não significativa"
+Kolmogorov-Smirnov,O ticket segue uma distribuição log-normal?,"D = 0,030",0.000286,"assimetria do log = 0,53","Próximo de log-normal, mas com cauda pesada (KS rejeita em n grande)"

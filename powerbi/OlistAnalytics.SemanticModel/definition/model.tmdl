@@ -1,0 +1,31 @@
+model Model
+	culture: pt-BR
+	defaultPowerBIDataSourceVersion: powerBI_V3
+	discourageImplicitMeasures
+	sourceQueryCulture: pt-BR
+	dataAccessOptions
+		legacyRedirects
+		returnErrorValuesAsNull
+
+annotation PBI_ProTooling = ["DevMode"]
+
+annotation __PBI_TimeIntelligenceEnabled = 0
+
+annotation PBI_QueryOrder = ["PastaDados", "fnLerCSV", "fPedidos", "fItens", "dUF", "dProduto", "dVendedor", "aCurvaLogistica", "aRiscoAtraso", "aKaplanMeier", "aLorenz", "aRFM", "aParametros", "aTestesHipotese", "aLogitOddsRatio"]
+
+ref table _Medidas
+ref table fPedidos
+ref table fItens
+ref table dCalendario
+ref table dUF
+ref table dProduto
+ref table dVendedor
+ref table pAtraso
+ref table aCurvaLogistica
+ref table aRiscoAtraso
+ref table aKaplanMeier
+ref table aLorenz
+ref table aRFM
+ref table aParametros
+ref table aTestesHipotese
+ref table aLogitOddsRatio

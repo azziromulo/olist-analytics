@@ -1,0 +1,46 @@
+/// Dimensão de vendedores.
+table dVendedor
+	lineageTag: 9cc64001-1e6c-5abe-be5b-251affbe8355
+
+	column VendedorID
+		dataType: string
+		lineageTag: 5c6bfb11-f7f1-5dbb-9717-b628be5d6ce1
+		summarizeBy: none
+		sourceColumn: VendedorID
+
+		annotation SummarizationSetBy = User
+
+	column CEPPrefixo
+		dataType: string
+		lineageTag: 67cce574-4b4b-5dfa-8f59-af27fee3e022
+		summarizeBy: none
+		sourceColumn: CEPPrefixo
+
+		annotation SummarizationSetBy = User
+
+	column Cidade
+		dataType: string
+		lineageTag: dd0c61e9-5720-57a6-b0b1-ac635b35738e
+		summarizeBy: none
+		sourceColumn: Cidade
+
+		annotation SummarizationSetBy = User
+
+	column UF
+		dataType: string
+		lineageTag: ee908e24-3311-5345-9389-24189fb48458
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = User
+
+	partition dVendedor = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("dVendedor.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"VendedorID", type text}, {"CEPPrefixo", type text}, {"Cidade", type text}, {"UF", type text}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

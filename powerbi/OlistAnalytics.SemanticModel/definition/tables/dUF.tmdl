@@ -1,0 +1,77 @@
+/// Unidades da federação com região e coordenadas da capital.
+table dUF
+	lineageTag: 413dcca5-e8b7-58ef-92d8-ef5b77394cd9
+
+	column UF
+		dataType: string
+		dataCategory: StateOrProvince
+		lineageTag: cf14c77d-feb2-576d-bd2d-2213137e37f1
+		summarizeBy: none
+		sourceColumn: UF
+
+		annotation SummarizationSetBy = User
+
+	column NomeUF
+		dataType: string
+		lineageTag: 857e32e6-fdf1-5f61-b21a-00110bf533f9
+		summarizeBy: none
+		sourceColumn: NomeUF
+
+		annotation SummarizationSetBy = User
+
+	column Regiao
+		dataType: string
+		lineageTag: 60ca1962-1ade-525f-a5f9-f3567bd971f7
+		summarizeBy: none
+		sourceColumn: Regiao
+
+		annotation SummarizationSetBy = User
+
+	column LatCapital
+		dataType: double
+		formatString: 0.00
+		dataCategory: Latitude
+		lineageTag: 14cab32b-1ad6-5beb-aa57-eb172061fb4f
+		summarizeBy: none
+		sourceColumn: LatCapital
+
+		annotation SummarizationSetBy = User
+
+	column LngCapital
+		dataType: double
+		formatString: 0.00
+		dataCategory: Longitude
+		lineageTag: de8a4eaf-c579-5187-a546-f5a004162ea8
+		summarizeBy: none
+		sourceColumn: LngCapital
+
+		annotation SummarizationSetBy = User
+
+	column GradeX
+		dataType: int64
+		isHidden
+		lineageTag: f70b30f7-bcce-5f42-ba92-5bec7ce19de5
+		summarizeBy: none
+		sourceColumn: GradeX
+
+		annotation SummarizationSetBy = User
+
+	column GradeY
+		dataType: int64
+		isHidden
+		lineageTag: 9c447f07-97b4-523c-8451-7028ec7e6a20
+		summarizeBy: none
+		sourceColumn: GradeY
+
+		annotation SummarizationSetBy = User
+
+	partition dUF = m
+		mode: import
+		source =
+				let
+				    Fonte = fnLerCSV("dUF.csv"),
+				    Tipos = Table.TransformColumnTypes(Fonte, {{"UF", type text}, {"NomeUF", type text}, {"Regiao", type text}, {"LatCapital", type number}, {"LngCapital", type number}, {"GradeX", Int64.Type}, {"GradeY", Int64.Type}}, "en-US")
+				in
+				    Tipos
+
+	annotation PBI_ResultType = Table

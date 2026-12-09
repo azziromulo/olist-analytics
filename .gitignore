@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+.venv/
+data/raw/
+.DS_Store
+**/.pbi/localSettings.json
+**/.pbi/cache.abf

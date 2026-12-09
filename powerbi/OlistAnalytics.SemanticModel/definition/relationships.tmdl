@@ -1,0 +1,19 @@
+relationship 5c8f7acc-1e9f-50d6-990a-96d53c862f26
+	fromColumn: fPedidos.DataCompra
+	toColumn: dCalendario.Data
+
+relationship 4bec6405-dd4f-5940-9ee4-9ee2ebf18c1c
+	fromColumn: fPedidos.UF
+	toColumn: dUF.UF
+
+relationship 6f8dc794-0092-584e-887a-157bf211ab8a
+	fromColumn: fItens.PedidoID
+	toColumn: fPedidos.PedidoID
+
+relationship 8c2ab4b2-232a-5076-b902-8a7cfdd80f23
+	fromColumn: fItens.ProdutoID
+	toColumn: dProduto.ProdutoID
+
+relationship 783d0f0e-70e3-5635-86dc-f4f4624b929e
+	fromColumn: fItens.VendedorID
+	toColumn: dVendedor.VendedorID
